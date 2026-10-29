@@ -1,6 +1,11 @@
 <?php
 
+use App\Enums\Permission;
+use App\Models\Passport\Client;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Passport\ClientRepository;
 use Tests\TestCase;
 
 /*
@@ -47,4 +52,60 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Create an authorization-code OAuth client (confidential unless told otherwise).
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function createOAuthClient(array $attributes = [], bool $confidential = true): Client
+{
+    /** @var Client $client */
+    $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient(
+        name: 'Test Client',
+        redirectUris: ['https://client.test/callback'],
+        confidential: $confidential,
+    );
+
+    $client->forceFill($attributes)->save();
+
+    return $client;
+}
+
+/**
+ * Base64url encode a PKCE code challenge for the given verifier.
+ */
+function pkceChallenge(string $verifier): string
+{
+    return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+}
+
+/**
+ * Create the superadmin role holding every permission, as the database seeder does.
+ */
+function createSuperAdminRole(): Role
+{
+    $role = Role::factory()->create(['name' => Role::SuperAdmin]);
+
+    $role->syncPermissions(array_map(
+        fn (Permission $permission) => Spatie\Permission\Models\Permission::findOrCreate($permission->value, 'web'),
+        Permission::cases(),
+    ));
+
+    return $role;
+}
+
+/**
+ * Create a user holding only the given permissions (through a dedicated role).
+ */
+function createUserWithPermissions(Permission ...$permissions): User
+{
+    $role = Role::factory()->create();
+    $role->syncPermissions(array_map(
+        fn (Permission $permission) => Spatie\Permission\Models\Permission::findOrCreate($permission->value, 'web'),
+        $permissions,
+    ));
+
+    return tap(User::factory()->create())->assignRole($role);
 }

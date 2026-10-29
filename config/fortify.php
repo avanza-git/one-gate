@@ -161,6 +161,7 @@ return [
     */
 
     'features' => [
+        // Gated at runtime by "sso.registration_enabled" (see FortifyServiceProvider).
         Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),

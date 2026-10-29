@@ -29,6 +29,12 @@ export default defineConfig({
         }),
     ]),
     server: {
+        ...(process.env.VITE_DOCKER === 'true' && {
+            host: '0.0.0.0',
+            port: 5173,
+            strictPort: true,
+            hmr: { host: 'localhost' },
+        }),
         watch: {
             ignored: [
                 '**/.agents/**',

@@ -1,5 +1,13 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    AppWindow,
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    ShieldCheck,
+    Users,
+    UsersRound,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,6 +22,10 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as clientsIndex } from '@/routes/admin/clients';
+import { index as groupsIndex } from '@/routes/admin/groups';
+import { index as rolesIndex } from '@/routes/admin/roles';
+import { index as usersIndex } from '@/routes/admin/users';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -21,6 +33,33 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+];
+
+const adminNavItems: (NavItem & { permission: string })[] = [
+    {
+        title: 'Clients',
+        href: clientsIndex(),
+        icon: AppWindow,
+        permission: 'clients.manage',
+    },
+    {
+        title: 'Users',
+        href: usersIndex(),
+        icon: Users,
+        permission: 'users.manage',
+    },
+    {
+        title: 'Groups',
+        href: groupsIndex(),
+        icon: UsersRound,
+        permission: 'groups.manage',
+    },
+    {
+        title: 'Roles',
+        href: rolesIndex(),
+        icon: ShieldCheck,
+        permission: 'roles.manage',
     },
 ];
 
@@ -38,6 +77,11 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage().props;
+    const visibleAdminNavItems = adminNavItems.filter((item) =>
+        auth.permissions.includes(item.permission),
+    );
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -54,6 +98,12 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                {visibleAdminNavItems.length > 0 && (
+                    <NavMain
+                        items={visibleAdminNavItems}
+                        label="Administration"
+                    />
+                )}
             </SidebarContent>
 
             <SidebarFooter>

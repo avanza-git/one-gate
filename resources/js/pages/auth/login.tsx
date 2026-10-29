@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import ApplicationLogo from '@/components/application-logo';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -7,20 +8,48 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
 
+type Service = {
+    name: string;
+    url: string | null;
+    logo_url: string | null;
+};
+
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    service: Service | null;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, canResetPassword, service }: Props) {
     return (
         <>
             <Head title="Log in" />
+
+            {service && (
+                <div
+                    className="flex items-center gap-3 rounded-lg border bg-muted/40 p-3"
+                    data-test="login-service"
+                >
+                    <ApplicationLogo src={service.logo_url} />
+                    <div className="min-w-0 text-sm">
+                        <p>
+                            Sign in to continue to{' '}
+                            <span className="font-semibold">
+                                {service.name}
+                            </span>
+                        </p>
+                        {service.url && (
+                            <p className="truncate text-muted-foreground">
+                                {new URL(service.url).host}
+                            </p>
+                        )}
+                    </div>
+                </div>
+            )}
 
             <PasskeyVerify />
 
@@ -90,13 +119,6 @@ export default function Login({ status, canResetPassword }: Props) {
                                 {processing && <Spinner />}
                                 Log in
                             </Button>
-                        </div>
-
-                        <div className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
-                            <TextLink href={register()} tabIndex={5}>
-                                Sign up
-                            </TextLink>
                         </div>
                     </>
                 )}
