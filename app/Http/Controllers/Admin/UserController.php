@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Audit\RecordAuditEvent;
 use App\Actions\Tokens\RevokeTokens;
 use App\Actions\Users\EndUserSessions;
 use App\Actions\Users\ListAuthorizedApplications;
 use App\Actions\Users\ListUserSessions;
 use App\Actions\Users\SaveUser;
+use App\Enums\AuditEventType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Models\Group;
@@ -14,6 +16,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Passport\Token;
@@ -80,18 +83,30 @@ class UserController extends Controller
         return to_route('admin.users.edit', $user);
     }
 
-    public function destroySessions(Request $request, User $user, EndUserSessions $endUserSessions): RedirectResponse
+    public function destroySessions(Request $request, User $user, EndUserSessions $endUserSessions, RecordAuditEvent $recordAuditEvent): RedirectResponse
     {
-        $endUserSessions->handle($user, $user->is($request->user()) ? $request->session()->getId() : null);
+        DB::transaction(function () use ($request, $user, $endUserSessions, $recordAuditEvent): void {
+            $count = $endUserSessions->handle($user, $user->is($request->user()) ? $request->session()->getId() : null);
+
+            if ($request->user() && $request->routeIs('admin.*')) {
+                $recordAuditEvent->handle(AuditEventType::UserSessionsEnded, $user, ['count' => $count]);
+            }
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Sessions ended.')]);
 
         return back();
     }
 
-    public function revokeTokens(User $user, RevokeTokens $revokeTokens): RedirectResponse
+    public function revokeTokens(Request $request, User $user, RevokeTokens $revokeTokens, RecordAuditEvent $recordAuditEvent): RedirectResponse
     {
-        $revokeTokens->handle(Token::query()->where('user_id', $user->id));
+        DB::transaction(function () use ($request, $user, $revokeTokens, $recordAuditEvent): void {
+            $count = $revokeTokens->handle(Token::query()->where('user_id', $user->id));
+
+            if ($request->user() && $request->routeIs('admin.*')) {
+                $recordAuditEvent->handle(AuditEventType::UserTokensRevoked, $user, ['count' => $count]);
+            }
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Tokens revoked.')]);
 

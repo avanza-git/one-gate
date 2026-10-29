@@ -18,6 +18,7 @@ class EnsureUserIsActive
         $user = $request->user();
 
         if ($user instanceof User && ! $user->is_active && Auth::guard('web')->check()) {
+            $request->attributes->set('audit.reason', 'account_disabled');
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

@@ -4,6 +4,7 @@ namespace App\Actions\Users;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final readonly class EndUserSessions
 {
@@ -14,6 +15,13 @@ final readonly class EndUserSessions
     {
         if (config('session.driver') !== 'database') {
             return 0;
+        }
+
+        if (request()->user() && request()->routeIs('admin.*')
+            && DB::connection(config('session.connection'))->getName() !== DB::connection()->getName()) {
+            throw ValidationException::withMessages([
+                'sessions' => __('Admin session changes require sessions and audit events to use the same database connection.'),
+            ]);
         }
 
         return DB::connection(config('session.connection'))

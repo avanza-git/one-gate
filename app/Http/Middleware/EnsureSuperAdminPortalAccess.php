@@ -21,6 +21,7 @@ class EnsureSuperAdminPortalAccess
         $user = $request->user();
 
         if ($user instanceof User && ! $this->canAccessPortal->handle($user)) {
+            $request->attributes->set('audit.reason', 'portal_access_denied');
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

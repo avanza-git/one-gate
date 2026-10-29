@@ -59,6 +59,18 @@ services:
             app:
                 condition: service_healthy
 
+    scheduler:
+        <<: *app
+        command: ['php', '/var/www/html/artisan', 'schedule:work']
+        stop_signal: SIGTERM
+        environment:
+            <<: *app-environment
+        healthcheck:
+            disable: true
+        depends_on:
+            app:
+                condition: service_healthy
+
     vite:
         <<: *app
         command: ['sh', '-c', 'npm install && npm run dev']

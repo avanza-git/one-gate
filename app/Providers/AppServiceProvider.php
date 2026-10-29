@@ -69,6 +69,8 @@ class AppServiceProvider extends ServiceProvider
             && $user !== null
             && $user->is_active
             && $user->isSuperAdmin());
+
+        Gate::define('viewAuditTrail', fn (User $user): bool => $user->is_active && $user->isSuperAdmin());
     }
 
     /**

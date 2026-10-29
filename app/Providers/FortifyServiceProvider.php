@@ -5,7 +5,7 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Oidc\ResolveAuthorizingClient;
-use App\Actions\Users\CanAccessPortal;
+use App\Actions\Users\AuthorizeSignIn;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -14,10 +14,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\Passkeys;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -47,6 +48,15 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
 
+        Passkeys::authorizeLoginUsing(function (Request $request, PasskeyUser $user): bool {
+            if (! $user instanceof User) {
+                return false;
+            }
+            app(AuthorizeSignIn::class)->handle($user);
+
+            return true;
+        });
+
         Fortify::authenticateUsing(function (Request $request): ?User {
             $user = User::query()->where('email', Str::lower((string) $request->input(Fortify::username())))->first();
 
@@ -54,28 +64,10 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
-            if (! $user->is_active) {
-                throw ValidationException::withMessages([
-                    Fortify::username() => __('This account has been disabled.'),
-                ]);
-            }
-
-            if (! $this->isAuthorizingClientApplication($request) && ! app(CanAccessPortal::class)->handle($user)) {
-                throw ValidationException::withMessages([
-                    Fortify::username() => __('Only superadmins can sign in to the SSO portal.'),
-                ]);
-            }
+            app(AuthorizeSignIn::class)->handle($user);
 
             return $user;
         });
-    }
-
-    /**
-     * Whether the user is signing in because a client application sent them to /oauth/authorize.
-     */
-    private function isAuthorizingClientApplication(Request $request): bool
-    {
-        return app(ResolveAuthorizingClient::class)->handle($request->session()->get('url.intended')) !== null;
     }
 
     /**

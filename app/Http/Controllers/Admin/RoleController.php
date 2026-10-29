@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Roles\DeleteRole;
 use App\Actions\Roles\SaveRole;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
@@ -54,11 +55,9 @@ class RoleController extends Controller
         return to_route('admin.roles.index');
     }
 
-    public function destroy(Role $role): RedirectResponse
+    public function destroy(Role $role, DeleteRole $deleteRole): RedirectResponse
     {
-        abort_if($role->name === Role::SuperAdmin, 422, __('The superadmin role cannot be deleted.'));
-
-        $role->delete();
+        $deleteRole->handle($role);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Role deleted.')]);
 

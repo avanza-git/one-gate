@@ -1,13 +1,17 @@
 <?php
 
 use App\Enums\Permission;
+use App\Http\Controllers\Admin\AuditTrailController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Middleware\EnsureAuditConnections;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'portal', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'portal', 'verified', EnsureAuditConnections::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('audit-trails', [AuditTrailController::class, 'index'])->name('audit-trails.index')->middleware('can:viewAuditTrail');
+    Route::get('audit-trails/{auditEvent}', [AuditTrailController::class, 'show'])->name('audit-trails.show')->middleware('can:viewAuditTrail');
     Route::middleware('can:'.Permission::ManageClients->value)->group(function () {
         Route::resource('clients', ClientController::class)->except('show');
         Route::post('clients/{client}/secret', [ClientController::class, 'regenerateSecret'])->name('clients.secret');

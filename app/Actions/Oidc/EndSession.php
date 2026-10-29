@@ -47,6 +47,8 @@ final readonly class EndSession
         $subject = $token?->claims()->get('sub');
 
         if ($user instanceof User && ($subject === null || $subject === (string) $user->getAuthIdentifier())) {
+            $request->attributes->set('audit.client', $client);
+            $request->attributes->set('audit.reason', 'rp_initiated');
             if ($client !== null) {
                 $this->revokeClientTokens($user, $client);
             }

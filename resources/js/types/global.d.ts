@@ -13,6 +13,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             logViewerUrl: string | null;
+            canViewAuditTrail: boolean;
             [key: string]: unknown;
         };
     }

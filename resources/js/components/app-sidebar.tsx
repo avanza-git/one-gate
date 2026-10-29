@@ -29,6 +29,7 @@ import { index as clientsIndex } from '@/routes/admin/clients';
 import { index as groupsIndex } from '@/routes/admin/groups';
 import { index as rolesIndex } from '@/routes/admin/roles';
 import { index as usersIndex } from '@/routes/admin/users';
+import { index as auditTrailIndex } from '@/routes/admin/audit-trails';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -80,10 +81,18 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth, logViewerUrl } = usePage().props;
-    const visibleAdminNavItems = adminNavItems.filter((item) =>
+    const { auth, logViewerUrl, canViewAuditTrail } = usePage().props;
+    const visibleAdminNavItems: NavItem[] = adminNavItems.filter((item) =>
         auth.permissions.includes(item.permission),
     );
+
+    if (canViewAuditTrail) {
+        visibleAdminNavItems.push({
+            title: 'Audit Trail',
+            href: auditTrailIndex(),
+            icon: ScrollText,
+        });
+    }
 
     return (
         <Sidebar collapsible="icon" variant="inset">

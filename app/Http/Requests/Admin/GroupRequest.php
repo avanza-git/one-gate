@@ -33,4 +33,19 @@ class GroupRequest extends FormRequest
             'roles.*' => ['integer', Rule::exists(Role::class, 'id')],
         ];
     }
+
+    /**
+     * The validated input, shaped for the group actions.
+     *
+     * @return array{name: string, slug: string, description: string|null, roles: list<int>}
+     */
+    public function groupAttributes(): array
+    {
+        return [
+            'name' => $this->string('name')->toString(),
+            'slug' => $this->string('slug')->toString(),
+            'description' => $this->filled('description') ? $this->string('description')->toString() : null,
+            'roles' => array_values(array_map(intval(...), (array) $this->validated('roles', []))),
+        ];
+    }
 }

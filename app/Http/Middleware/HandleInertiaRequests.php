@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
                 && $request->user()?->can('viewLogViewer')
                     ? route('log-viewer.index', [], false)
                     : null,
+            'canViewAuditTrail' => fn (): bool => $request->user()?->can('viewAuditTrail') ?? false,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
