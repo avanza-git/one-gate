@@ -1,6 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 import { Check, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import AuthLoginLayout from '@/layouts/auth/auth-login-layout';
 import { approve, deny } from '@/routes/passport/authorizations';
 
 type Scope = {
@@ -44,74 +45,93 @@ export default function Authorize(props: Props) {
         <>
             <Head title={`Authorize ${client.name}`} />
 
-            <div className="flex flex-col items-center gap-3 text-center">
+            <div className="mb-6 flex items-center gap-3.5 wrap-anywhere">
                 {client.logo_url ? (
                     <img
                         src={client.logo_url}
                         alt=""
-                        className="size-14 rounded-lg object-contain"
+                        className="size-12 shrink-0 rounded-[10px] object-contain"
                     />
                 ) : (
-                    <div className="flex size-14 items-center justify-center rounded-lg bg-muted">
-                        <ShieldCheck className="size-7 text-muted-foreground" />
+                    <div className="grid size-12 shrink-0 place-items-center rounded-[10px] bg-muted text-primary">
+                        <ShieldCheck
+                            aria-hidden="true"
+                            className="size-6 stroke-[1.5]"
+                        />
                     </div>
                 )}
-                <p className="text-sm text-muted-foreground">
-                    <span className="font-medium text-foreground">
+                <div className="min-w-0">
+                    <h2 className="text-base leading-normal font-semibold">
                         {client.name}
-                    </span>{' '}
-                    is requesting access to your account{' '}
-                    <span className="font-medium text-foreground">
-                        {auth.user.email}
-                    </span>
-                    .
-                </p>
-                {client.description && (
-                    <p className="text-xs text-muted-foreground">
-                        {client.description}
-                    </p>
-                )}
+                    </h2>
+                    {client.description && (
+                        <p className="mt-1 text-[13px] leading-[1.6] text-muted-foreground">
+                            {client.description}
+                        </p>
+                    )}
+                </div>
             </div>
 
+            <p className="mb-6 text-sm leading-[1.6] wrap-anywhere text-muted-foreground">
+                Requesting access to your account
+                <strong className="mt-0.5 block font-medium text-foreground">
+                    {auth.user.email}
+                </strong>
+            </p>
+
             {scopes.length > 0 && (
-                <div className="rounded-lg border p-4">
-                    <p className="mb-3 text-sm font-medium">
+                <section
+                    className="border-y border-border py-5"
+                    aria-labelledby="permissions-heading"
+                >
+                    <h2
+                        id="permissions-heading"
+                        className="mb-4 text-sm font-semibold"
+                    >
                         This application will be able to:
-                    </p>
-                    <ul className="space-y-2" data-test="requested-scopes">
+                    </h2>
+                    <ul className="grid gap-3" data-test="requested-scopes">
                         {scopes.map((scope) => (
                             <li
                                 key={scope.id}
-                                className="flex items-start gap-2 text-sm"
+                                className="flex items-start gap-2.5 text-sm leading-normal wrap-anywhere"
                             >
-                                <Check className="mt-0.5 size-4 shrink-0 text-green-600" />
-                                {scope.description}
+                                <Check
+                                    aria-hidden="true"
+                                    className="mt-0.75 size-4 shrink-0 text-primary"
+                                />
+                                <span>{scope.description}</span>
                             </li>
                         ))}
                     </ul>
-                </div>
+                </section>
             )}
 
-            <div className="flex gap-3">
-                <form method="post" action={deny.url()} className="flex-1">
+            <p className="my-5 text-[13px] leading-[1.6] text-muted-foreground">
+                Only continue if you trust this application.
+            </p>
+
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-3">
+                <form method="post" action={deny.url()}>
                     <HiddenFields {...props} />
                     <input type="hidden" name="_method" value="DELETE" />
                     <Button
                         type="submit"
                         variant="outline"
-                        className="w-full"
+                        className="min-h-12 w-full rounded-lg text-[15px] shadow-none"
                         data-test="deny-button"
                     >
                         Cancel
                     </Button>
                 </form>
-                <form method="post" action={approve.url()} className="flex-1">
+                <form method="post" action={approve.url()}>
                     <HiddenFields {...props} />
                     <Button
                         type="submit"
-                        className="w-full"
+                        className="min-h-12 w-full rounded-lg text-[15px] shadow-none"
                         data-test="approve-button"
                     >
+                        <ShieldCheck aria-hidden="true" />
                         Authorize
                     </Button>
                 </form>
@@ -120,7 +140,11 @@ export default function Authorize(props: Props) {
     );
 }
 
-Authorize.layout = {
-    title: 'Authorize application',
-    description: 'Review the permissions requested by this application.',
-};
+Authorize.layout = () => [
+    AuthLoginLayout,
+    {
+        title: 'Authorize access.',
+        description:
+            'Review the permissions before connecting this application.',
+    },
+];

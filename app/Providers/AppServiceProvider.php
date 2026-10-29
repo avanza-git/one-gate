@@ -64,6 +64,11 @@ class AppServiceProvider extends ServiceProvider
         // Spatie only checks direct and role permissions; this adds permissions inherited through groups.
         Gate::before(fn (User $user, string $ability): ?bool => Permission::tryFrom($ability) !== null
             && in_array($ability, $user->allPermissionNames(), true) ? true : null);
+
+        Gate::define('viewLogViewer', fn (?User $user): bool => app()->environment(['local', 'testing'])
+            && $user !== null
+            && $user->is_active
+            && $user->isSuperAdmin());
     }
 
     /**

@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import { ArrowRight } from 'lucide-react';
 import ApplicationLogo from '@/components/application-logo';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -8,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import AuthLoginLayout from '@/layouts/auth/auth-login-layout';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
@@ -31,7 +33,7 @@ export default function Login({ status, canResetPassword, service }: Props) {
 
             {service && (
                 <div
-                    className="flex items-center gap-3 rounded-lg border bg-muted/40 p-3"
+                    className="mb-6 flex items-center gap-3 border-y border-border py-3.5 wrap-anywhere [&>:first-child]:shrink-0"
                     data-test="login-service"
                 >
                     <ApplicationLogo src={service.logo_url} />
@@ -43,7 +45,10 @@ export default function Login({ status, canResetPassword, service }: Props) {
                             </span>
                         </p>
                         {service.url && (
-                            <p className="truncate text-muted-foreground">
+                            <p
+                                className="truncate text-muted-foreground"
+                                title={service.url}
+                            >
                                 {new URL(service.url).host}
                             </p>
                         )}
@@ -51,29 +56,44 @@ export default function Login({ status, canResetPassword, service }: Props) {
                 </div>
             )}
 
-            <PasskeyVerify />
+            {status && (
+                <div
+                    className="mb-6 rounded-md bg-(--auth-success-surface) px-3.5 py-3 text-sm leading-normal text-(--auth-success)"
+                    role="status"
+                >
+                    {status}
+                </div>
+            )}
 
-            <Form
-                {...store.form()}
-                resetOnSuccess={['password']}
-                className="flex flex-col gap-6"
-            >
+            <PasskeyVerify
+                buttonClassName="min-h-12 rounded-lg text-[15px] shadow-none"
+                separatorClassName="normal-case"
+            />
+
+            <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
+                        <div className="grid gap-5">
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
                                 <Input
+                                    className="min-h-12 rounded-lg bg-muted px-3.5 text-[15px] shadow-none focus:bg-background md:text-[15px]"
                                     id="email"
                                     type="email"
                                     name="email"
                                     required
                                     autoFocus
-                                    tabIndex={1}
                                     autoComplete="email"
                                     placeholder="email@example.com"
+                                    aria-invalid={!!errors.email}
+                                    aria-describedby={
+                                        errors.email ? 'email-error' : undefined
+                                    }
                                 />
-                                <InputError message={errors.email} />
+                                <InputError
+                                    id="email-error"
+                                    message={errors.email}
+                                />
                             </div>
 
                             <div className="grid gap-2">
@@ -82,58 +102,55 @@ export default function Login({ status, canResetPassword, service }: Props) {
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
+                                            className="ml-auto text-[13px] text-primary decoration-border"
                                         >
-                                            Forgot your password?
+                                            Forgot password?
                                         </TextLink>
                                     )}
                                 </div>
                                 <PasswordInput
+                                    className="min-h-12 rounded-lg bg-muted pr-11 pl-3.5 text-[15px] shadow-none focus:bg-background md:text-[15px]"
                                     id="password"
                                     name="password"
                                     required
-                                    tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Password"
+                                    placeholder="Enter your password"
+                                    aria-invalid={!!errors.password}
+                                    aria-describedby={
+                                        errors.password
+                                            ? 'password-error'
+                                            : undefined
+                                    }
                                 />
-                                <InputError message={errors.password} />
+                                <InputError
+                                    id="password-error"
+                                    message={errors.password}
+                                />
                             </div>
 
                             <div className="flex items-center space-x-3">
-                                <Checkbox
-                                    id="remember"
-                                    name="remember"
-                                    tabIndex={3}
-                                />
+                                <Checkbox id="remember" name="remember" />
                                 <Label htmlFor="remember">Remember me</Label>
                             </div>
 
                             <Button
                                 type="submit"
-                                className="mt-4 w-full"
-                                tabIndex={4}
+                                className="mt-1 min-h-12 w-full justify-between rounded-lg px-4.5 text-[15px] shadow-none"
                                 disabled={processing}
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                Log in
+                                {processing ? 'Signing in…' : 'Sign in'}
+                                {!processing && (
+                                    <ArrowRight aria-hidden="true" />
+                                )}
                             </Button>
                         </div>
                     </>
                 )}
             </Form>
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
         </>
     );
 }
 
-Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
-};
+Login.layout = AuthLoginLayout;

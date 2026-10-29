@@ -2,12 +2,29 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Laravel\Fortify\Features;
 use Laravel\Passport\Passport;
+use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
+    public function createApplication(): Application
+    {
+        $app = parent::createApplication();
+
+        // Check before RefreshDatabase can run migrations against a development database.
+        if (! $app->environment('testing')
+            || $app['config']->get('database.default') !== 'sqlite'
+            || $app['config']->get('database.connections.sqlite.database') !== ':memory:'
+            || ! empty($app['config']->get('database.connections.sqlite.url'))) {
+            throw new RuntimeException('Tests require the testing environment and an in-memory SQLite database. Check phpunit.xml and clear cached configuration.');
+        }
+
+        return $app;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

@@ -4,6 +4,7 @@ import {
     BookOpen,
     FolderGit2,
     LayoutGrid,
+    ScrollText,
     ShieldCheck,
     Users,
     UsersRound,
@@ -16,6 +17,8 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -77,7 +80,7 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
+    const { auth, logViewerUrl } = usePage().props;
     const visibleAdminNavItems = adminNavItems.filter((item) =>
         auth.permissions.includes(item.permission),
     );
@@ -103,6 +106,24 @@ export function AppSidebar() {
                         items={visibleAdminNavItems}
                         label="Administration"
                     />
+                )}
+                {logViewerUrl && (
+                    <SidebarGroup className="px-2 py-0">
+                        <SidebarGroupLabel>Diagnostics</SidebarGroupLabel>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    asChild
+                                    tooltip={{ children: 'Log Viewer' }}
+                                >
+                                    <a href={logViewerUrl}>
+                                        <ScrollText />
+                                        <span>Log Viewer</span>
+                                    </a>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                    </SidebarGroup>
                 )}
             </SidebarContent>
 

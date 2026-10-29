@@ -141,3 +141,51 @@
         @apply bg-background text-foreground;
     }
 }
+
+.auth-theme {
+    --background: #ffffff;
+    --foreground: #192b49;
+    --primary: #192b49;
+    --primary-foreground: #ffffff;
+    --muted: #f1f4f8;
+    --muted-foreground: #647084;
+    --accent: #edf2f9;
+    --accent-foreground: #192b49;
+    --border: #e0e6ef;
+    --input: #c9d2df;
+    --ring: #476d9f;
+    --auth-panel: #192b49;
+    --auth-panel-text: #ffffff;
+    --auth-panel-muted: #b7c5db;
+    --auth-art: #b7cdf2;
+    --auth-art-line: #3c5274;
+    --auth-success: #276442;
+    --auth-success-surface: #edf4eb;
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+}
+
+.dark .auth-theme {
+    --background: #111e33;
+    --foreground: #eef3fc;
+    --primary: #b7cdf2;
+    --primary-foreground: #14243f;
+    --muted: #1c2e49;
+    --muted-foreground: #b1c0d6;
+    --accent: #243b5c;
+    --accent-foreground: #eef3fc;
+    --border: #304561;
+    --input: #506584;
+    --ring: #b7cdf2;
+    --auth-success: #bedbb9;
+    --auth-success-surface: #293b2c;
+}
